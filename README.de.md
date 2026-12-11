@@ -17,8 +17,8 @@ turing-exports/
     ├── Sprint 2 - 01 - Turing College - Introduction to LangChain and Chains.pdf
     ├── Sprint 2 - 02 - Turing College - Retrieval-Augmented Generation (RAG).pdf
     ├── Sprint 2 - Projekt - Turing College - Building Applications with AI.pdf
-    ├── markdown/   ← bearbeitbare Quelle jedes PDFs
-    └── sources/    ← Original-Kurstext + Bewertung der Links
+    ├── _markdown/  ← bearbeitbare Quelle jedes PDFs
+    └── _sources/   ← Original-Kurstext + Bewertung der Links
 ```
 
 > **Nur für den persönlichen Gebrauch.** Die Kursinhalte gehören dem Turing College. Nutze die Exporte für dein eigenes Lernen und teile sie nicht öffentlich.
@@ -208,7 +208,7 @@ Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-link
 
 - **Datenschutz:** Der Text der Kursseiten und der geprüften externen Links geht zur Zusammenfassung an Claude – so, als würdest du ihn in einen Chat einfügen.
 - **Videos** werden aufgelistet, aber nicht zusammengefasst (kein Transkript); sie werden in der Übersicht als Lücke vermerkt.
-- **Übersicht nachbearbeiten:** die Markdown-Datei in `markdown/` ändern und Claude bitten: *„Erzeuge das PDF für Sprint 2 Part 3 neu“*.
+- **Übersicht nachbearbeiten:** die Markdown-Datei in `_markdown/` ändern und Claude bitten: *„Erzeuge das PDF für Sprint 2 Part 3 neu“*.
 - **Änderungen am Kurs:** Der Skill hängt vom aktuellen Aufbau der Turing-College-Seiten ab. Ändert Turing ihn, kann das Lesen scheitern – bitte melden.
 
 ### Warum braucht es Chrome oder Edge?

@@ -3,7 +3,7 @@
 Use this when Claude in Chrome is not available. Save each part page in the browser with
 Ctrl+S / Cmd+S as "Webpage, Complete" (or "HTML only") and run:
 
-  python html2md.py <file-or-folder> [...] --out-dir "<output_dir>/Sprint {sprint}/sources" \\
+  python html2md.py <file-or-folder> [...] --out-dir "<output_dir>/Sprint {sprint}/_sources" \\
       [--code-variant python|typescript] [--sprint N]
 
 For every page it writes Part-<mm>_original.md (or Project_original.md) and prints one JSON
@@ -312,7 +312,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Saved Turing College pages (HTML) -> original-text Markdown")
     ap.add_argument("inputs", nargs="+", type=Path, help="Saved .html files or folders containing them")
     ap.add_argument("--out-dir", required=True,
-                    help="Output folder; '{sprint}' is replaced by the sprint number, e.g. 'exports/Sprint {sprint}/sources'")
+                    help="Output folder; '{sprint}' is replaced by the sprint number, e.g. 'exports/Sprint {sprint}/_sources'")
     ap.add_argument("--code-variant", choices=["python", "typescript"], default="python")
     ap.add_argument("--sprint", type=int, help="Force the sprint number (else read from the page)")
     args = ap.parse_args()

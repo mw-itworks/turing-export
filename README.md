@@ -17,8 +17,8 @@ turing-exports/
     ├── Sprint 2 - 01 - Turing College - Introduction to LangChain and Chains.pdf
     ├── Sprint 2 - 02 - Turing College - Retrieval-Augmented Generation (RAG).pdf
     ├── Sprint 2 - Project - Turing College - Building Applications with AI.pdf
-    ├── markdown/   ← editable source of each PDF
-    └── sources/    ← original course text + link assessments
+    ├── _markdown/  ← editable source of each PDF
+    └── _sources/   ← original course text + link assessments
 ```
 
 > **Personal use only.** The course content belongs to Turing College. Use the exports for your own studies and don't share them publicly.
@@ -206,7 +206,7 @@ Options can be combined, e.g. `/turing-export part 2 in French no-links`.
 
 - **Privacy:** the text of the course pages and of the checked external links is sent to Claude for summarising – just like pasting it into a chat.
 - **Videos** are listed but not summarised (no transcript); they are marked as a gap in the guide.
-- **Editing a guide:** change the Markdown file in `markdown/` and ask Claude: *"re-render the PDF for Sprint 2 part 3"*.
+- **Editing a guide:** change the Markdown file in `_markdown/` and ask Claude: *"re-render the PDF for Sprint 2 part 3"*.
 - **Course changes:** the skill relies on the current layout of the Turing College pages. If Turing changes it, reading may fail – please report it.
 
 ### Why Chrome or Edge for the PDFs?

@@ -159,7 +159,7 @@ def build(args: argparse.Namespace) -> tuple[Path, int]:
     if args.output:
         pdf = args.output
     else:
-        out_dir = args.out_dir or (md_path.parent.parent if md_path.parent.name == "markdown" else md_path.parent)
+        out_dir = args.out_dir or (md_path.parent.parent if md_path.parent.name in ("_markdown", "markdown") else md_path.parent)
         pdf = out_dir / f"{md_path.stem}.pdf"
     pdf.parent.mkdir(parents=True, exist_ok=True)
 
