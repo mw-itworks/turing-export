@@ -1,0 +1,16 @@
+# turing-export settings
+# Copy to config.yaml (Claude does this automatically on the first run) and adjust.
+# You can override any value for a single run, e.g. "/turing-export in German" or "/turing-export to ~/Desktop/notes".
+
+# Language of the study guides (any language Claude can write, e.g. English, German, French, Spanish)
+language: "English"
+
+# Where the exports are saved. "~" = your home folder.
+# A relative path is relative to the folder you start Claude Code in.
+output_dir: "~/turing-exports"
+
+# Open the external links of each part and work useful content into the guide (true/false)
+check_links: true
+
+# Which variant of the course's code examples to keep: "Python" or "TypeScript"
+code_variant: "Python"

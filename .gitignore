@@ -1,0 +1,29 @@
+# Allowlist: ignore everything, then allow only the files of the skill.
+# Course exports, saved course pages and personal settings can never be committed by accident.
+# A new file of the skill must be added here on purpose before Git will track it.
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/README.de.md
+!/SKILL.md
+!/config.example.yaml
+!/requirements.txt
+!/scripts/
+/scripts/*
+!/scripts/render.py
+!/scripts/html2md.py
+!/scripts/style.css
+!/scripts/extract.js
+
+# Safety net – never commit these, wherever they appear
+config.yaml
+*.pdf
+*.html
+*.htm
+*_files/
+.env*
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

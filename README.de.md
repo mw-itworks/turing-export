@@ -1,0 +1,248 @@
+# turing-export
+
+🇬🇧 [English version](README.md) – *bei Abweichungen gilt die englische Fassung.*
+
+Ein [Claude-Code](https://code.claude.com/docs)-Skill, der die Kursseiten des Turing College **AI Engineering** in kompakte, gut lesbare **Lernübersichten (PDF + Markdown)** verwandelt – eine pro Part und eine für das Sprint-Projekt, in der Sprache deiner Wahl.
+
+Für jeden Part eines Sprints:
+
+1. **liest** er die Kursseite – nur lesend, es wird nichts abgeschickt;
+2. **prüft** er die **externen Links** (Artikel, Dokus, Paper) und arbeitet nützliche Inhalte in die Übersicht ein – Links, die sich wirklich lohnen, werden als **LESENSWERT** markiert;
+3. **schreibt** er eine **Lernübersicht** – gekürzt, aber verständlich, mit Hinweisboxen (Pflicht-/optionale Übungen, Projektbezug, Fallstricke), Glossar und Linkliste;
+4. **erzeugt** er ein **PDF** und legt die Markdown-Quelle und den Original-Kurstext daneben.
+
+```
+turing-exports/
+└── Sprint 2/
+    ├── Sprint 2 - 01 - Turing College - Introduction to LangChain and Chains.pdf
+    ├── Sprint 2 - 02 - Turing College - Retrieval-Augmented Generation (RAG).pdf
+    ├── Sprint 2 - Projekt - Turing College - Building Applications with AI.pdf
+    ├── markdown/   ← bearbeitbare Quelle jedes PDFs
+    └── sources/    ← Original-Kurstext + Bewertung der Links
+```
+
+> **Nur für den persönlichen Gebrauch.** Die Kursinhalte gehören dem Turing College. Nutze die Exporte für dein eigenes Lernen und teile sie nicht öffentlich.
+
+**Schnellstart:** installieren (2 Schritte, siehe unten) → neue Claude-Code-Session starten → `/turing-export` eingeben → die zwei Einrichtungsfragen beantworten.
+
+---
+
+## 1. Voraussetzungen
+
+| Du brauchst | Hinweise |
+|---|---|
+| [Claude Code](https://code.claude.com/docs) | CLI, Desktop-App oder VS-Code-Extension, mit Claude-Abo oder API-Konto |
+| **Google Chrome, Microsoft Edge oder Chromium** installiert | immer nötig – damit werden die PDFs unsichtbar im Hintergrund gedruckt, auch wenn du sonst einen anderen Browser nutzt ([warum](#warum-braucht-es-chrome-oder-edge)) |
+| Einen Turing-College-Account | im Browser bei intra.turingcollege.com einloggen |
+| *Optional:* die Extension [Claude in Chrome](https://claude.com/chrome) | Claude liest die Kursseiten dann selbst. Ohne sie speicherst du die Seiten selbst (ca. 30 Sekunden pro Seite) – siehe [Bedienung](#4-bedienung) |
+
+**Windows:** Edge ist vorinstalliert – nichts zu tun. **macOS / Linux:** Wenn du nur Safari oder Firefox nutzt, installiere einmal [Google Chrome](https://www.google.com/chrome/) (oder Chromium); öffnen musst du ihn nie.
+
+Python wird ebenfalls gebraucht, darum kümmert sich aber **uv** (Installation in Schritt 2) – inklusive Python selbst, falls es fehlt.
+
+## 2. Installation (2 Schritte)
+
+**Schritt 1 – Skill-Ordner holen:** in deinen persönlichen Skills-Ordner, und zwar **unter dem Namen `turing-export`**. Am einfachsten geht das per `git clone` (braucht [Git](https://git-scm.com/downloads)). Ohne Git lädst du die ZIP-Datei von GitHub herunter und kopierst den Ordner – den, in dem `SKILL.md` direkt liegt.
+
+Wo ist dein Skills-Ordner?
+
+| Dein Setup | Skills-Ordner |
+|---|---|
+| Standard | `.claude/skills` in deinem Benutzerordner (`~/.claude/skills`, Windows: `C:\Users\<du>\.claude\skills`) |
+| Du hast Claudes Ordner woanders abgelegt (Umgebungsvariable `CLAUDE_CONFIG_DIR` ist gesetzt) | `skills` in diesem Ordner, z. B. `D:\KI\Claude\config\skills` |
+
+Die Befehle unten finden den richtigen Ordner selbst: Sie nehmen `CLAUDE_CONFIG_DIR`, wenn die Variable gesetzt ist, sonst den Standardordner.
+
+### Am einfachsten: `git clone`
+
+macOS / Linux (Terminal) oder Git Bash:
+
+```bash
+SKILLS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"
+mkdir -p "$SKILLS"
+git clone https://github.com/mw-itworks/turing-export.git "$SKILLS/turing-export"
+```
+
+Windows (PowerShell):
+
+```powershell
+$skills = if ($env:CLAUDE_CONFIG_DIR) { "$env:CLAUDE_CONFIG_DIR\skills" } else { "$HOME\.claude\skills" }
+New-Item -ItemType Directory -Force $skills | Out-Null
+git clone https://github.com/mw-itworks/turing-export.git "$skills\turing-export"
+```
+
+Zum Aktualisieren später `git pull` im Ordner `turing-export` ausführen. Danach weiter mit Schritt 2 unten.
+
+### Ohne Git: ZIP-Download
+
+Klicke auf der GitHub-Seite auf **Code → Download ZIP** und entpacke die Datei. Der entpackte Ordner heißt `turing-export-main`.
+
+**Schritt 2 – [uv](https://docs.astral.sh/uv/) installieren:** ein kleines Werkzeug, das die Python-Skripte ausführt und alles Nötige automatisch installiert.
+
+### macOS / Linux (Terminal)
+
+Im Ordner ausführen, in dem der entpackte Skill-Ordner liegt (hier `turing-export-main` – so nennt GitHub ihn; passe den Namen an, falls deiner anders heißt). Hast du `git clone` benutzt, lass „Schritt 1“ in den Befehlen weg und führe nur die uv-Zeile aus:
+
+```bash
+# Schritt 1: Skill kopieren
+SKILLS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"
+mkdir -p "$SKILLS"
+cp -r turing-export-main "$SKILLS/turing-export"
+echo "Installed to: $SKILLS/turing-export"
+
+# Schritt 2: uv installieren (überspringen, wenn `uv --version` schon funktioniert)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+### Windows (PowerShell)
+
+```powershell
+# Schritt 1: Skill kopieren
+$skills = if ($env:CLAUDE_CONFIG_DIR) { "$env:CLAUDE_CONFIG_DIR\skills" } else { "$HOME\.claude\skills" }
+New-Item -ItemType Directory -Force $skills | Out-Null
+Copy-Item -Recurse turing-export-main "$skills\turing-export"
+"Installed to: $skills\turing-export"
+
+# Schritt 2: uv installieren (überspringen, wenn `uv --version` schon funktioniert)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+> Hast du `CLAUDE_CONFIG_DIR` nur in einer App gesetzt (nicht als System- oder Benutzer-Umgebungsvariable), sieht das Terminal die Variable nicht – dann kopiere den Ordner von Hand nach `<dein Claude-Ordner>/skills/turing-export`.
+
+### Installation prüfen
+
+Öffne ein **neues** Terminalfenster (damit uv gefunden wird) und starte den Renderer aus dem oben ausgegebenen Ordner (`Installed to: …`):
+
+```bash
+uv run "<installierter Ordner>/scripts/render.py" --help
+```
+
+Beim ersten Mal lädt uv die Python-Pakete und zeigt dann die Hilfe des Renderers an – dann ist alles bereit.
+
+Danach **eine neue Claude-Code-Session starten** (bzw. die CLI neu starten). Skills werden beim Sessionstart geladen; bei Eingabe von `/turing-export` sollte der Skill nun vorgeschlagen werden.
+
+<details>
+<summary>Alternativen: ohne uv, nur für ein Projekt</summary>
+
+- **Ohne uv:** Python 3.9+ installieren und `python3 -m pip install -r "<installierter Ordner>/requirements.txt"` ausführen (Windows: `python -m pip …`). Bricht pip mit *externally-managed-environment* ab (häufig unter macOS mit Homebrew und unter aktuellem Linux), nimm stattdessen uv.
+- **Nur für ein Projekt:** den Ordner stattdessen nach `.claude/skills/turing-export` innerhalb des Projektordners legen. Der Skill steht dann nur zur Verfügung, wenn Claude Code in diesem Projekt gestartet wird.
+
+</details>
+
+## 3. Erster Start: deine Einstellungen
+
+Beim ersten `/turing-export` stellt Claude zwei Fragen:
+
+1. **Sprache** der Lernübersichten – z. B. Deutsch oder Englisch (andere Sprachen gehen auch).
+2. **Ausgabeordner** – wohin die PDFs kommen. Am einfachsten: `~/turing-exports` (ein Ordner in deinem Benutzerordner) oder ein vollständiger Pfad wie `D:/Lernen/Turing`. Ein relativer Pfad wie `./turing-exports` entsteht in dem Ordner, in dem du Claude Code startest – und wechselt damit.
+
+Die Antworten werden in `config.yaml` im Skill-Ordner gespeichert und ab dann automatisch genutzt. Du kannst die Datei jederzeit bearbeiten – alle Optionen:
+
+```yaml
+language: "German"             # Sprache der Lernübersichten
+output_dir: "~/turing-exports" # Ausgabeordner ("~" = Benutzerordner)
+check_links: true              # externe Links auswerten (langsamer, aber reichhaltigere Übersichten)
+code_variant: "Python"         # Python- oder TypeScript-Codebeispiele behalten
+```
+
+## 4. Bedienung
+
+Es gibt zwei Wege, Claude die Kursseiten zu geben. Alles danach – Link-Prüfung, Lernübersicht, PDF – ist gleich.
+
+### Option A: mit Claude in Chrome (automatisch)
+
+1. Chrome ist offen, du bist bei Turing College eingeloggt, und die Extension Claude in Chrome ist mit **demselben Claude-Account** angemeldet wie Claude Code.
+2. Claude Code mit Chrome verbinden:
+   - **CLI:** mit `claude --chrome` starten oder in einer laufenden Session `/chrome` eingeben (dort lässt es sich auch dauerhaft einschalten).
+   - **VS Code:** `/chrome` eingeben und „Enabled by default“ einschalten.
+   - **Desktop-App:** nutzt die verbundene Extension direkt.
+3. `/turing-export` eingeben. Claude öffnet den Kurs in einem neuen Tab, ermittelt den aktuellen Sprint und arbeitet dessen Parts ab.
+
+Voraussetzungen der Extension: ein bezahlter Claude-Plan (Pro, Max, Team oder Enterprise) mit Anmeldung über `/login` – nicht mit API-Key, nicht über Bedrock/Vertex und nicht in WSL. Details: [Claude Code with Chrome](https://code.claude.com/docs/en/chrome).
+
+**Was in deinem Browser passiert – bitte lesen:**
+
+- Claude arbeitet in **deinem echten Chrome mit deinem eigenen Login**. Es öffnet eigene Tabs, liest die Kursseiten und führt ein paar kleine JavaScript-Snippets aus, die nur eingeklappte Abschnitte öffnen und Text und Links einsammeln.
+- Auf Turing College wird **nur gelesen**: Es wird nie etwas abgeschickt, kein Quiz beantwortet und nichts als erledigt markiert. Passwörter werden nie eingegeben – bei einer Login-Seite oder einem CAPTCHA hält Claude an und fragt dich.
+- Chrome fragt eventuell, ob **Claude in Chrome auf einer Seite** (z. B. intra.turingcollege.com) arbeiten darf – erlaube es.
+- Lass Chrome offen und **klicke während des Exports nicht in Claudes Tabs herum**.
+
+### Option B: aus gespeicherten Seiten (ohne Extension)
+
+1. Öffne jede Part-Seite des Sprints und die Projektseite auf intra.turingcollege.com. Eingeklappte Code-Panels dürfen zu bleiben – sie sind in der gespeicherten Datei enthalten.
+2. Speichere jede Seite mit **Strg+S** (macOS: **Cmd+S**) als **„Webseite, vollständig“** (Chrome/Edge) bzw. **„Webseite, komplett“** (Firefox) in einen gemeinsamen Ordner, z. B. `~/turing-exports/inbox`.
+   - Gib jeder Seite **einen eigenen Dateinamen** (`part1.html`, `part2.html`, `project.html`, …) – die Browser schlagen für alle Kursseiten denselben Namen vor. Sprint und Part liest der Skill aus der Seite selbst.
+   - Funktioniert mit Chrome, Edge und Firefox. **Nicht mit Safari** (speichert `.webarchive`-Dateien) – auf dem Mac zum Speichern Chrome, Edge oder Firefox nehmen.
+3. Eingeben:
+
+   ```
+   /turing-export from ~/turing-exports/inbox
+   ```
+
+Ist Claude in Chrome nicht verfügbar, wechselt der Skill von selbst in diesen Modus und erklärt die Schritte. Einschränkung: Externe Seiten, die nur per JavaScript laden, lassen sich in diesem Modus nicht lesen – sie werden als Lücke vermerkt.
+
+### Befehle
+
+Die Befehlswörter bleiben englisch.
+
+| Befehl | Was passiert |
+|---|---|
+| `/turing-export` | Alle Parts + Projekt des aktuellen Sprints. Vorhandene PDFs werden übersprungen. |
+| `/turing-export part 3` | Nur Part 3 (`part 2,4` für mehrere) |
+| `/turing-export project` | Nur das Sprint-Projekt |
+| `/turing-export redo part 1` | Erzeugt Part 1 neu, auch wenn das PDF schon existiert |
+| `/turing-export in English` | Dieser Lauf auf Englisch – deine gespeicherte Einstellung bleibt |
+| `/turing-export to ~/Desktop/notizen` | Dieser Lauf in einen anderen Ordner |
+| `/turing-export no-links` | Schneller: listet die externen Links auf, ohne sie auszuwerten |
+| `/turing-export typescript` | Behält die TypeScript- statt der Python-Codebeispiele |
+| `/turing-export https://intra.turingcollege.com/hardskills/...` | Startet bei einer bestimmten Kursseite (Option A) |
+| `/turing-export from <Ordner>` | Nutzt gespeicherte Seiten (Option B) |
+
+Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-links`.
+
+**Zeit und Kontingent:** Ein kompletter Sprint mit Link-Prüfung dauert etwa 10–30 Minuten und verbraucht einen spürbaren Teil deines Nutzungskontingents. Für kleinere Läufe `part <n>` oder `no-links` verwenden.
+
+**Freigabe-Abfragen:** Claude Code fragt (je nach Berechtigungsmodus), bevor es Befehle ausführt, Dateien schreibt oder Webseiten abruft. Erlaube das für diesen Skill – er führt nur seine eigenen Skripte im Skill-Ordner aus, schreibt in deinen Ausgabeordner und ruft die verlinkten Seiten ab.
+
+## 5. Gut zu wissen
+
+- **Datenschutz:** Der Text der Kursseiten und der geprüften externen Links geht zur Zusammenfassung an Claude – so, als würdest du ihn in einen Chat einfügen.
+- **Videos** werden aufgelistet, aber nicht zusammengefasst (kein Transkript); sie werden in der Übersicht als Lücke vermerkt.
+- **Übersicht nachbearbeiten:** die Markdown-Datei in `markdown/` ändern und Claude bitten: *„Erzeuge das PDF für Sprint 2 Part 3 neu“*.
+- **Änderungen am Kurs:** Der Skill hängt vom aktuellen Aufbau der Turing-College-Seiten ab. Ändert Turing ihn, kann das Lesen scheitern – bitte melden.
+
+### Warum braucht es Chrome oder Edge?
+
+Der Renderer druckt die Lernübersicht mit einem unsichtbar im Hintergrund laufenden Browser als PDF (`--headless --print-to-pdf`). Das bieten nur Chromium-Browser (Chrome, Edge, Chromium) als einfachen Befehl. Firefox und Safari können das nicht – sie ließen sich nur über zusätzliche Automatisierungswerkzeuge (geckodriver/Selenium, safaridriver) nutzen, was die Installation deutlich komplizierter machen würde. Mit welchem Browser du die Kursseiten liest oder speicherst, ist egal.
+
+## 6. Fehlersuche
+
+| Problem | Lösung |
+|---|---|
+| `/turing-export` wird nicht vorgeschlagen | Der Ordner muss genau `turing-export` heißen, `SKILL.md` direkt enthalten (nicht in einem Unterordner) und in dem Skills-Ordner liegen, den Claude Code tatsächlich nutzt (`CLAUDE_CONFIG_DIR` prüfen, siehe Schritt 1). Neue Session starten. |
+| `uv: command not found` | Nach der uv-Installation ein neues Terminalfenster öffnen oder den Rechner neu starten. |
+| „Missing Python packages“ | uv installieren (Schritt 2) oder den pip-Befehl aus den Alternativen ausführen. |
+| „No Chrome, Edge or Chromium found“ | Google Chrome installieren (macOS/Linux) – Windows hat immer Edge. Liegt der Browser an einem ungewöhnlichen Ort, die Umgebungsvariable `TURING_EXPORT_BROWSER` auf seinen Pfad setzen. |
+| „Browser extension is not connected“ | `/chrome` eingeben → neu verbinden. Prüfen, ob die Extension mit demselben Claude-Account angemeldet ist wie Claude Code (`/status` zeigt die Organisation). Oder Option B nutzen. |
+| Eine gespeicherte Seite wird „nicht erkannt“ | Erneut als „Webseite, vollständig“ aus Chrome, Edge oder Firefox speichern – eingeloggt und mit sichtbarer Seitenleiste. |
+| Falsche Sprache oder falscher Ordner | `config.yaml` im Skill-Ordner bearbeiten oder löschen, um die Einrichtungsfragen erneut zu bekommen. |
+
+## 7. Aktualisieren und deinstallieren
+
+- **Aktualisieren:** die Dateien im installierten Ordner `turing-export` (siehe [Schritt 1](#2-installation-2-schritte)) durch die neue Version ersetzen, aber **deine `config.yaml` behalten**. Neue Session starten.
+- **Deinstallieren:** den installierten Ordner `turing-export` löschen. Deine Exporte bleiben, wo sie sind.
+
+## Dateien
+
+| Datei | Zweck |
+|---|---|
+| `SKILL.md` | Anweisungen, denen Claude bei `/turing-export` folgt |
+| `scripts/render.py` | Markdown → PDF (alle Einstellungen als Kommandozeilen-Flags, siehe `--help`) |
+| `scripts/style.css` | Layout der PDFs |
+| `scripts/extract.js` | Kleine, nur lesende Snippets, mit denen Claude in Chrome die Kursseiten liest |
+| `scripts/html2md.py` | Liest gespeicherte Kursseiten (Option B) |
+| `config.example.yaml` | Vorlage für deine persönliche `config.yaml` |
+| `requirements.txt` | Python-Pakete (`markdown`, `pygments`) – nur ohne uv nötig |
+| `.gitignore` | Erlaubnisliste: Git erfasst nur die Dateien oben – deine `config.yaml`, Exporte und gespeicherte Kursseiten können nicht versehentlich committet werden |
+| `LICENSE` | MIT-Lizenz |
+| `README.md` / `README.de.md` | Diese Anleitung auf Englisch / Deutsch |
