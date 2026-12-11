@@ -13,6 +13,7 @@ All paths below are relative to this skill's base directory (`<skill-dir>`, the 
 | `scripts/style.css` | PDF layout (used by render.py) |
 | `scripts/extract.js` | Read-only JavaScript snippets for Claude in Chrome |
 | `scripts/html2md.py` | Fallback without Claude in Chrome: saved course pages (HTML) → original-text Markdown |
+| `scripts/stats.py` | Records time and token usage per part and phase as JSON (see 3.7) |
 | `config.yaml` | User settings (created on first run, never committed) |
 | `config.example.yaml` | Template for config.yaml |
 
@@ -54,6 +55,8 @@ Settings used below: `language`, `output_dir`, `check_links`, `code_variant`.
   Sprint <n> - <Project> - Turing College - <Title>.pdf     (sprint project; word depends on language)
   _markdown/<same name>.md                                   (source of the PDF, editable)
   _sources/Part-<mm>_original.md, Part-<mm>_links.md, Project_original.md, Project_links.md
+  _stats/run-<YYYY-MM-DD_HHMMSS>.json                        (time and usage of one run, see 3.7)
+<output_dir>/turing-export-stats.json                        (all runs, appended by every run)
 ```
 
 - `<Heading>` = the original course heading (as on the page, not translated).
@@ -89,7 +92,7 @@ render.py has built-in labels for `en` and `de`. For any other language addition
 1. Sprint: with `sprint <n>` that sprint. Otherwise determine the current sprint with 3.1 steps 1–3 (no page reading);
    if Claude in Chrome is not available, take the highest-numbered `Sprint <n>` folder that has `_sources` and say so.
 2. Work list: every part/project of the sprint that has `_sources/Part-<mm>_original.md` / `Proj*_original.md`
-   (apply `part`/`project` arguments). Existing PDFs are overwritten. Tell the user the list in one line.
+   (apply `part`/`project` arguments). Existing PDFs are overwritten. Tell the user the list in one line and start the statistics (3.7).
 3. Metadata for render.py from the original file: `<Heading>` from its `# ` line (without suffixes such as
    "– Originaltext" or "(Sprint 2, Part 1)") – it must give the same file stem as the existing PDF, if there is one;
    `--effort` from "Estimated time to complete: ..."; `--deadline` only if stated there.
@@ -112,7 +115,7 @@ render.py has built-in labels for `en` and `de`. For any other language addition
    the project), not necessarily part 1. Take the URLs of all parts from the part list (snippet 2 from
    `scripts/extract.js`), not from the tab link. The sprint number is the active tab; the sprint name is shown at the top ("Sprint: ...").
    With `sprint <n>`, check that the active tab is really sprint <n> before continuing.
-4. Create the sprint folder if needed, check existing PDFs → work list. Tell the user the plan in one line, naming
+4. Create the sprint folder if needed, check existing PDFs → work list. Start the statistics (3.7). Tell the user the plan in one line, naming
    the sprint ("Sprint 2: exporting part 2, 3, project; part 1 exists") and start without asking.
 
 ### 3.2 Per part (one after another) – capture the content
@@ -130,7 +133,7 @@ subagents, one part at a time, and keep only their short reports:
   `_markdown/<name>.md`, `language` and the instruction to follow 3.4 of `<skill-dir>/SKILL.md`; it returns only the
   path. State the length target as characters, since it cannot render: one PDF page ≈ 2,500 characters of Markdown,
   so 3–6 pages ≈ 8,000–15,000 characters (code-heavy parts up to ≈ 20,000). After rendering, if the PDF is more
-  than 2 pages over the target, send the same agent (SendMessage) a request to shorten it and render again. Meanwhile the capture agent of the next part can run. Render (3.5) yourself.
+  than 2 pages over the target, send the same agent (SendMessage) a request to shorten it and render again. Meanwhile the capture agent of the next part can run. Render (3.5) yourself. Record every agent's usage as soon as its completion notice arrives (3.7).
 - If subagents cannot use the Chrome tools (tool not found / not connected in the subagent), capture in your own
   context as described below and say so in one line.
 
@@ -210,8 +213,10 @@ deadline – but a deadline only if it is stated explicitly on the project page 
 add helpful content from links; glossary as above.
 
 ### 3.5 Render the PDF
+Run it through `stats.py time` so the rendering time and page count are recorded (3.7):
 ```
-<py> <skill-dir>/scripts/render.py build "<output_dir>/Sprint <n>/_markdown/<name>.md" \
+<py> <skill-dir>/scripts/stats.py time "<run file>" --part <m> --phase render -- \
+    <py> <skill-dir>/scripts/render.py build "<output_dir>/Sprint <n>/_markdown/<name>.md" \
     --out-dir "<output_dir>/Sprint <n>" --sprint <n> --part <m> --title "<Heading>" \
     --effort "<as on the page>" --lang <code>
 ```
@@ -221,3 +226,23 @@ Use forward slashes in paths, also on Windows. The output reports the page count
 ### 3.6 Finish
 Close the Chrome tabs you opened (Chrome mode). Short report in the user's language: created PDFs (paths, pages), skipped parts,
 number of checked links (of which worth reading), gaps the user could fill (e.g. video transcripts).
+Finish the statistics (3.7) and add their one-line summary (agent tokens, wall time) to the report.
+
+### 3.7 Statistics (time and usage per run)
+Every run that creates or re-creates PDFs records its time and usage with `scripts/stats.py` (standard library only).
+Use the same `<py>` as for render.py; paths with forward slashes.
+1. **Start** once the work list is known (Chrome, rebuild and saved-pages mode):
+   `<py> <skill-dir>/scripts/stats.py start --sprint-dir "<output_dir>/Sprint <n>" --sprint <n> --args "<the user's arguments>"`
+   It prints the run file path (`_stats/run-<YYYY-MM-DD_HHMMSS>.json`, unique per run) – keep it for the steps below.
+2. **Agents:** each subagent's completion notice (or the result of a foreground agent) contains `<usage>` with
+   `subagent_tokens`, `tool_uses` and `duration_ms`. Record them right away, one call per agent:
+   `<py> <skill-dir>/scripts/stats.py agent "<run file>" --part <m|project> --phase <capture|links|guide> --model <sonnet|haiku|main> --tokens <subagent_tokens> --tool-uses <tool_uses> --duration-ms <duration_ms>`
+   (`main` = an agent without model override; a follow-up after SendMessage, e.g. shortening, is recorded again
+   with the same part and phase – the values are added up). A link agent that covers several parts: record it
+   for the first of them and say so in the report.
+3. **Rendering:** via `stats.py time` as shown in 3.5 (records seconds and pages).
+4. **Finish** at the end of the run:
+   `<py> <skill-dir>/scripts/stats.py finish "<run file>" --all-time "<output_dir>/turing-export-stats.json"`
+   It adds totals per part, per phase and per model, the wall time of the run, and appends a summary to the all-time file.
+5. Work you did in your own context (fallback capture without subagents) has no usage numbers – note it in the report.
+   The orchestrating main session is never included; the JSON says so in its `note`.

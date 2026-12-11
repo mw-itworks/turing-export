@@ -13,12 +13,14 @@ Für jeden Part eines Sprints:
 
 ```
 turing-exports/
-└── Sprint 2/
-    ├── Sprint 2 - 01 - Turing College - Introduction to LangChain and Chains.pdf
-    ├── Sprint 2 - 02 - Turing College - Retrieval-Augmented Generation (RAG).pdf
-    ├── Sprint 2 - Projekt - Turing College - Building Applications with AI.pdf
-    ├── _markdown/  ← bearbeitbare Quelle jedes PDFs
-    └── _sources/   ← Original-Kurstext + Bewertung der Links
+├── Sprint 2/
+│   ├── Sprint 2 - 01 - Turing College - Introduction to LangChain and Chains.pdf
+│   ├── Sprint 2 - 02 - Turing College - Retrieval-Augmented Generation (RAG).pdf
+│   ├── Sprint 2 - Projekt - Turing College - Building Applications with AI.pdf
+│   ├── _markdown/  ← bearbeitbare Quelle jedes PDFs
+│   ├── _sources/   ← Original-Kurstext + Bewertung der Links
+│   └── _stats/     ← Zeit und Verbrauch jedes Laufs (JSON)
+└── turing-export-stats.json  ← alle Läufe im Überblick
 ```
 
 > **Nur für den persönlichen Gebrauch.** Die Kursinhalte gehören dem Turing College. Nutze die Exporte für dein eigenes Lernen und teile sie nicht öffentlich.
@@ -141,8 +143,8 @@ Die Antworten werden in `config.yaml` im Skill-Ordner gespeichert und ab dann au
 ```yaml
 language: "German"             # Sprache der Lernübersichten
 output_dir: "~/turing-exports" # Ausgabeordner ("~" = Benutzerordner)
-check_links: true              # externe Links auswerten (langsamer, aber reichhaltigere Übersichten; kostet
-                               # zusätzlich Tokens – grob 100–170k pro Part, auf dem günstigen Modell Haiku)
+check_links: true              # externe Links auswerten (langsamer, aber reichhaltigere Übersichten; verbraucht etwas
+                               # zusätzliches Kontingent, auf dem kleinen, günstigen Modell Haiku)
 code_variant: "Python"         # Python- oder TypeScript-Codebeispiele behalten
 ```
 
@@ -215,16 +217,13 @@ Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-link
 | Ganzen Sprint 1 auf Englisch neu, ohne Kurs neu zu lesen | `/turing-export sprint 1 rebuild in English` |
 | Nur das Projekt des aktuellen Sprints neu schreiben | `/turing-export project rebuild` |
 
-**Zeit und Kontingent:** Pro PDF braucht der Skill grob 3–5 Minuten (Seite lesen, Links prüfen, Übersicht schreiben, rendern), ein kompletter Sprint mit 6–7 PDFs also etwa 25–35 Minuten; das erste PDF dauert wegen der Einrichtung etwas länger. Ein Lauf verbraucht außerdem einen spürbaren Teil deines Nutzungskontingents. Für kleinere Läufe `part <n>` oder `no-links` verwenden.
+**Zeit:** Pro PDF braucht der Skill etwa 3–5 Minuten (Seite lesen, Links prüfen, Übersicht schreiben, rendern). Ein kompletter Sprint mit 6–7 PDFs dauert etwa 25–35 Minuten.
 
-Gemessen für Sprint 1 (6 Parts + Projekt, 86 Links geprüft, Dezember 2026, vor der unten beschriebenen Subagenten-Optimierung):
+**Nutzungskontingent:** Ein Export zählt wie jede andere Arbeit gegen das Kontingent deines Claude-Plans. Ein kompletter Sprint sollte gut in ein 5-Stunden-Kontingent eines **Pro**-Plans passen; Max-Pläne haben reichlich Luft. Jeder Part wird an Hilfsagenten abgegeben, damit die Sitzung schlank bleibt, und die Link-Prüfung läuft auf dem kleinen, günstigen Modell Haiku.
 
-| | Ausgabe-Tokens | Eingabe-Tokens (neu) | Eingabe-Tokens (aus dem Cache) |
-|---|---|---|---|
-| Hauptsitzung (Opus) – Seiten lesen, Übersichten schreiben | ~190k | ~0,5 Mio. | ~11 Mio. |
-| Link-Prüfung (9 `web-fetch`-Agenten, Haiku) | ~90k | ~0,9 Mio. | ~0,3 Mio. |
+**Unsicher? Klein anfangen:** Starte zuerst `/turing-export part 1`. Das ist etwa ein Siebtel eines Sprints, und die Nutzungsanzeige deines Plans zeigt, was es gekostet hat.
 
-Auf einem Pro-Plan war das etwas mehr als ein 5-Stunden-Kontingent. Den Großteil verursachte die Hauptsitzung, die ihren wachsenden Kontext bei jedem Schritt neu liest; deshalb gibt der Skill jetzt jeden Part an Subagenten ab (Seite erfassen mit Sonnet, Übersicht schreiben mit deinem Modell in frischem Kontext), was den Verbrauch spürbar senken sollte. `no-links` spart den Haiku-Anteil; `rebuild` lässt Seitenlesen und Link-Prüfung ganz weg.
+**Verbrauch senken:** `part <n>` (nur einzelne Parts), `no-links` (keine Link-Prüfung), `rebuild` (kein Kurslesen und keine Link-Prüfung – der günstigste Weg, Übersichten neu zu erzeugen).
 
 **Freigabe-Abfragen:** Claude Code fragt (je nach Berechtigungsmodus), bevor es Befehle ausführt, Dateien schreibt oder Webseiten abruft. Erlaube das für diesen Skill – er führt nur seine eigenen Skripte im Skill-Ordner aus, schreibt in deinen Ausgabeordner und ruft die verlinkten Seiten ab.
 
@@ -232,6 +231,7 @@ Auf einem Pro-Plan war das etwas mehr als ein 5-Stunden-Kontingent. Den Großtei
 
 - **Datenschutz:** Der Text der Kursseiten und der geprüften externen Links geht zur Zusammenfassung an Claude – so, als würdest du ihn in einen Chat einfügen.
 - **Videos** werden aufgelistet, aber nicht zusammengefasst (kein Transkript); sie werden in der Übersicht als Lücke vermerkt.
+- **Statistik:** Jeder Lauf speichert Zeit und Verbrauch pro Part und Schritt (Seite lesen, Links prüfen, Übersicht schreiben, rendern) in `Sprint <n>/_stats/run-<Datum>_<Uhrzeit>.json`; `turing-export-stats.json` im Ausgabeordner sammelt alle Läufe. Die Token-Zahlen umfassen die Hilfsagenten, nicht die kurze steuernde Hauptsitzung.
 - **Übersicht nachbearbeiten:** die Markdown-Datei in `_markdown/` ändern und Claude bitten: *„Erzeuge das PDF für Sprint 2 Part 3 neu“*.
 - **Änderungen am Kurs:** Der Skill hängt vom aktuellen Aufbau der Turing-College-Seiten ab. Ändert Turing ihn, kann das Lesen scheitern – bitte melden.
 

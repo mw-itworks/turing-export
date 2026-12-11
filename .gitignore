@@ -15,6 +15,7 @@
 !/scripts/html2md.py
 !/scripts/style.css
 !/scripts/extract.js
+!/scripts/stats.py
 
 # Safety net – never commit these, wherever they appear
 config.yaml

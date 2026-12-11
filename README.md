@@ -13,12 +13,14 @@ For each part of a sprint it:
 
 ```
 turing-exports/
-└── Sprint 2/
-    ├── Sprint 2 - 01 - Turing College - Introduction to LangChain and Chains.pdf
-    ├── Sprint 2 - 02 - Turing College - Retrieval-Augmented Generation (RAG).pdf
-    ├── Sprint 2 - Project - Turing College - Building Applications with AI.pdf
-    ├── _markdown/  ← editable source of each PDF
-    └── _sources/   ← original course text + link assessments
+├── Sprint 2/
+│   ├── Sprint 2 - 01 - Turing College - Introduction to LangChain and Chains.pdf
+│   ├── Sprint 2 - 02 - Turing College - Retrieval-Augmented Generation (RAG).pdf
+│   ├── Sprint 2 - Project - Turing College - Building Applications with AI.pdf
+│   ├── _markdown/  ← editable source of each PDF
+│   ├── _sources/   ← original course text + link assessments
+│   └── _stats/     ← time and usage of each run (JSON)
+└── turing-export-stats.json  ← all runs at a glance
 ```
 
 > **Personal use only.** The course content belongs to Turing College. Use the exports for your own studies and don't share them publicly.
@@ -141,8 +143,8 @@ The answers are saved in `config.yaml` in the skill folder and used from then on
 ```yaml
 language: "English"            # language of the study guides
 output_dir: "~/turing-exports" # where the exports go ("~" = home folder)
-check_links: true              # evaluate external links (slower, but richer guides; costs extra
-                               # tokens – roughly 100–170k per part, on the inexpensive Haiku model)
+check_links: true              # evaluate external links (slower, but richer guides; uses some extra
+                               # plan usage, on the small, inexpensive Haiku model)
 code_variant: "Python"         # keep the Python or the TypeScript code examples
 ```
 
@@ -213,16 +215,13 @@ Options can be combined, e.g. `/turing-export part 2 in French no-links`.
 | All of sprint 1 again in German, without reading the course | `/turing-export sprint 1 rebuild in German` |
 | Only re-write the project of the current sprint | `/turing-export project rebuild` |
 
-**Time and usage:** each PDF takes roughly 3–5 minutes (reading the page, checking links, writing the guide, rendering), so a full sprint with 6–7 PDFs takes about 25–35 minutes; the first PDF takes a little longer because of the setup. A run also uses a noticeable part of your plan's usage limit. Use `part <n>` or `no-links` for smaller runs.
+**Time:** each PDF takes about 3–5 minutes (read the page, check the links, write the guide, render). A full sprint with 6–7 PDFs takes about 25–35 minutes.
 
-Measured for Sprint 1 (6 parts + project, 86 links checked, December 2026, before the subagent optimisation below):
+**Usage limit:** an export counts against your Claude plan like any other work. A full sprint should fit well into a **Pro** plan's 5-hour window; Max plans have plenty of room. Each part is handed to helper agents, so the session stays lean, and the link checks run on the small, inexpensive Haiku model.
 
-| | Output tokens | Input tokens (new) | Input tokens (from cache) |
-|---|---|---|---|
-| Main session (Opus) – reading pages, writing guides | ~190k | ~0.5M | ~11M |
-| Link checks (9 `web-fetch` agents, Haiku) | ~90k | ~0.9M | ~0.3M |
+**Not sure? Start small:** run `/turing-export part 1` first. That is roughly a seventh of a sprint, and the usage display of your plan shows what it cost.
 
-On a Pro plan that was a little more than one 5-hour usage window. Most of it came from the main session re-reading its ever-growing context; the skill therefore now hands each part to subagents (page capture on Sonnet, guide writing on your model with a fresh context), which should lower the usage noticeably. `no-links` saves the Haiku share; `rebuild` skips page reading and link checks entirely.
+**Lowering usage:** `part <n>` (only some parts), `no-links` (no link checks), `rebuild` (no course reading and no link checks – the cheapest way to re-create guides).
 
 **Permission prompts:** Claude Code asks before it runs commands, writes files or fetches web pages (depending on your permission mode). Approve them for this skill – it only runs its own scripts in the skill folder, writes into your output folder and fetches the linked pages.
 
@@ -230,6 +229,7 @@ On a Pro plan that was a little more than one 5-hour usage window. Most of it ca
 
 - **Privacy:** the text of the course pages and of the checked external links is sent to Claude for summarising – just like pasting it into a chat.
 - **Videos** are listed but not summarised (no transcript); they are marked as a gap in the guide.
+- **Statistics:** every run saves its time and usage per part and step (reading the page, checking links, writing the guide, rendering) to `Sprint <n>/_stats/run-<date>_<time>.json`; `turing-export-stats.json` in the output folder collects all runs. The token numbers cover the helper agents, not the short orchestrating main session.
 - **Editing a guide:** change the Markdown file in `_markdown/` and ask Claude: *"re-render the PDF for Sprint 2 part 3"*.
 - **Course changes:** the skill relies on the current layout of the Turing College pages. If Turing changes it, reading may fail – please report it.
 

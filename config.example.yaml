@@ -10,7 +10,7 @@ language: "English"
 output_dir: "~/turing-exports"
 
 # Open the external links of each part and work useful content into the guide (true/false).
-# Costs extra tokens (roughly 100-170k per part, on the small Haiku model) and some minutes per sprint.
+# Uses some extra plan usage (on the small, inexpensive Haiku model) and a few minutes per sprint.
 check_links: true
 
 # Which variant of the course's code examples to keep: "Python" or "TypeScript"
