@@ -16,6 +16,7 @@
 !/scripts/style.css
 !/scripts/extract.js
 !/scripts/stats.py
+!/scripts/fetch_links.py
 
 # Safety net – never commit these, wherever they appear
 config.yaml

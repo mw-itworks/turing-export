@@ -217,11 +217,11 @@ Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-link
 | Ganzen Sprint 1 auf Englisch neu, ohne Kurs neu zu lesen | `/turing-export sprint 1 rebuild in English` |
 | Nur das Projekt des aktuellen Sprints neu schreiben | `/turing-export project rebuild` |
 
-**Zeit:** Pro PDF braucht der Skill etwa 3–5 Minuten (Seite lesen, Links prüfen, Übersicht schreiben, rendern). Ein kompletter Sprint mit 6–7 PDFs dauert etwa 25–35 Minuten.
+**Zeit:** Ein kompletter Sprint mit 7 PDFs dauert etwa 20 Minuten (gemessen: 18 Minuten für Sprint 1). Seite lesen, Links prüfen und Übersicht schreiben laufen teilweise parallel, sodass alle 2–3 Minuten ein PDF fertig wird.
 
-**Nutzungskontingent:** Ein Export zählt wie jede andere Arbeit gegen das Kontingent deines Claude-Plans. Ein kompletter Sprint sollte gut in ein 5-Stunden-Kontingent eines **Pro**-Plans passen; Max-Pläne haben reichlich Luft. Jeder Part wird an Hilfsagenten abgegeben, damit die Sitzung schlank bleibt, und die Link-Prüfung läuft auf dem kleinen, günstigen Modell Haiku.
+**Nutzungskontingent:** Ein Export zählt wie jede andere Arbeit gegen das Kontingent deines Claude-Plans. Gemessen für Sprint 1 (6 Parts + Projekt, mit Link-Prüfung): etwa **die Hälfte eines 5-Stunden-Kontingents im Pro-Plan**. Max-Pläne haben entsprechend mehr Luft. Ist dein Kontingent schon gut ausgeschöpft, exportiere jetzt nur einzelne Parts und den Rest später.
 
-**Unsicher? Klein anfangen:** Starte zuerst `/turing-export part 1`. Das ist etwa ein Siebtel eines Sprints, und die Nutzungsanzeige deines Plans zeigt, was es gekostet hat.
+**Unsicher? Klein anfangen:** Starte zuerst `/turing-export part 1` und beobachte die Nutzungsanzeige deines Plans.
 
 **Verbrauch senken:** `part <n>` (nur einzelne Parts), `no-links` (keine Link-Prüfung), `rebuild` (kein Kurslesen und keine Link-Prüfung – der günstigste Weg, Übersichten neu zu erzeugen).
 
@@ -230,8 +230,9 @@ Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-link
 ## 5. Gut zu wissen
 
 - **Datenschutz:** Der Text der Kursseiten und der geprüften externen Links geht zur Zusammenfassung an Claude – so, als würdest du ihn in einen Chat einfügen.
+- **Modelle:** Claudes Hauptmodell koordiniert nur. Kursseiten lesen und Übersichten schreiben laufen auf Sonnet, die Link-Prüfung auf Haiku; ein kleines Skript ruft die verlinkten Seiten vorher ab und entfernt Menüs, Footer und Cookie-Banner, sodass die Modelle nur reinen Text lesen.
 - **Videos** werden aufgelistet, aber nicht zusammengefasst (kein Transkript); sie werden in der Übersicht als Lücke vermerkt.
-- **Statistik:** Jeder Lauf speichert Zeit und Verbrauch pro Part und Schritt (Seite lesen, Links prüfen, Übersicht schreiben, rendern) in `Sprint <n>/_stats/run-<Datum>_<Uhrzeit>.json`; `turing-export-stats.json` im Ausgabeordner sammelt alle Läufe. Die Token-Zahlen umfassen die Hilfsagenten, nicht die kurze steuernde Hauptsitzung.
+- **Statistik:** Jeder Lauf speichert Zeit und Verbrauch pro Part und Schritt (Seite lesen, Links prüfen, Übersicht schreiben, rendern) in `Sprint <n>/_stats/run-<Datum>_<Uhrzeit>.json`; `turing-export-stats.json` im Ausgabeordner sammelt alle Läufe. Die Verbrauchszahlen stammen aus Claude Codes eigenen Sitzungsprotokollen und umfassen alles, auch die Hauptsitzung.
 - **Übersicht nachbearbeiten:** die Markdown-Datei in `_markdown/` ändern und Claude bitten: *„Erzeuge das PDF für Sprint 2 Part 3 neu“*.
 - **Änderungen am Kurs:** Der Skill hängt vom aktuellen Aufbau der Turing-College-Seiten ab. Ändert Turing ihn, kann das Lesen scheitern – bitte melden.
 
@@ -265,8 +266,10 @@ Der Renderer druckt die Lernübersicht mit einem unsichtbar im Hintergrund laufe
 | `scripts/style.css` | Layout der PDFs |
 | `scripts/extract.js` | Kleine, nur lesende Snippets, mit denen Claude in Chrome die Kursseiten liest |
 | `scripts/html2md.py` | Liest gespeicherte Kursseiten (Option B) |
+| `scripts/fetch_links.py` | Ruft die verlinkten Seiten eines Parts parallel als reinen Text für die Link-Prüfung ab |
+| `scripts/stats.py` | Speichert Zeit und Verbrauch jedes Laufs |
 | `config.example.yaml` | Vorlage für deine persönliche `config.yaml` |
-| `requirements.txt` | Python-Pakete (`markdown`, `pygments`) – nur ohne uv nötig |
+| `requirements.txt` | Python-Pakete (`markdown`, `pygments`, `trafilatura`, `pypdf`) – nur ohne uv nötig |
 | `.gitignore` | Erlaubnisliste: Git erfasst nur die Dateien oben – deine `config.yaml`, Exporte und gespeicherte Kursseiten können nicht versehentlich committet werden |
 | `LICENSE` | MIT-Lizenz |
 | `README.md` / `README.de.md` | Diese Anleitung auf Englisch / Deutsch |

@@ -215,11 +215,11 @@ Options can be combined, e.g. `/turing-export part 2 in French no-links`.
 | All of sprint 1 again in German, without reading the course | `/turing-export sprint 1 rebuild in German` |
 | Only re-write the project of the current sprint | `/turing-export project rebuild` |
 
-**Time:** each PDF takes about 3–5 minutes (read the page, check the links, write the guide, render). A full sprint with 6–7 PDFs takes about 25–35 minutes.
+**Time:** a full sprint with 7 PDFs takes about 20 minutes (measured: 18 minutes for Sprint 1). Reading a page, checking its links and writing its guide run partly in parallel, so a PDF is finished every 2–3 minutes.
 
-**Usage limit:** an export counts against your Claude plan like any other work. A full sprint should fit well into a **Pro** plan's 5-hour window; Max plans have plenty of room. Each part is handed to helper agents, so the session stays lean, and the link checks run on the small, inexpensive Haiku model.
+**Usage limit:** an export counts against your Claude plan like any other work. Measured for Sprint 1 (6 parts + project, link checks on): about **half of a Pro plan's 5-hour window**. Max plans have correspondingly more room. If your window is already well used, export only some parts now and the rest later.
 
-**Not sure? Start small:** run `/turing-export part 1` first. That is roughly a seventh of a sprint, and the usage display of your plan shows what it cost.
+**Not sure? Start small:** run `/turing-export part 1` first and watch your plan's usage display.
 
 **Lowering usage:** `part <n>` (only some parts), `no-links` (no link checks), `rebuild` (no course reading and no link checks – the cheapest way to re-create guides).
 
@@ -228,8 +228,9 @@ Options can be combined, e.g. `/turing-export part 2 in French no-links`.
 ## 5. Good to know
 
 - **Privacy:** the text of the course pages and of the checked external links is sent to Claude for summarising – just like pasting it into a chat.
+- **Models:** Claude's main model only coordinates. Reading the course pages and writing the guides run on Sonnet, the link check on Haiku; a small script fetches the linked pages and strips menus, footers and cookie banners first, so the models only read clean text.
 - **Videos** are listed but not summarised (no transcript); they are marked as a gap in the guide.
-- **Statistics:** every run saves its time and usage per part and step (reading the page, checking links, writing the guide, rendering) to `Sprint <n>/_stats/run-<date>_<time>.json`; `turing-export-stats.json` in the output folder collects all runs. The token numbers cover the helper agents, not the short orchestrating main session.
+- **Statistics:** every run saves its time and usage per part and step (reading the page, checking links, writing the guide, rendering) to `Sprint <n>/_stats/run-<date>_<time>.json`; `turing-export-stats.json` in the output folder collects all runs. The usage numbers are read from Claude Code's own session logs and cover everything, including the main session.
 - **Editing a guide:** change the Markdown file in `_markdown/` and ask Claude: *"re-render the PDF for Sprint 2 part 3"*.
 - **Course changes:** the skill relies on the current layout of the Turing College pages. If Turing changes it, reading may fail – please report it.
 
@@ -263,8 +264,10 @@ The renderer prints the study guide to PDF with a browser running invisibly in t
 | `scripts/style.css` | Layout of the PDFs |
 | `scripts/extract.js` | Small read-only snippets Claude runs in Chrome to read the course pages |
 | `scripts/html2md.py` | Reads saved course pages (Option B) |
+| `scripts/fetch_links.py` | Fetches the linked pages of a part in parallel as clean text for the link check |
+| `scripts/stats.py` | Records time and usage of each run |
 | `config.example.yaml` | Template for your personal `config.yaml` |
-| `requirements.txt` | Python packages (`markdown`, `pygments`) – only needed without uv |
+| `requirements.txt` | Python packages (`markdown`, `pygments`, `trafilatura`, `pypdf`) – only needed without uv |
 | `.gitignore` | Allowlist: Git tracks only the files above – your `config.yaml`, exports and saved course pages can't be committed by accident |
 | `LICENSE` | MIT license |
 | `README.md` / `README.de.md` | This guide in English / German |

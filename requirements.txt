@@ -1,2 +1,4 @@
 markdown>=3.6
 pygments>=2.18
+trafilatura>=1.12
+pypdf>=4.0
