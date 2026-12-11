@@ -19,3 +19,7 @@ const cl=h=>{try{const u=new URL(h); if(/youtube\.com$/.test(u.hostname)&&u.sear
 // Replace python with typescript/ts if that is the chosen code variant. For many blocks
 // add a filter like i>=8 and fetch in portions.
 [...document.querySelectorAll('pre')].map((p,i)=>[i,p]).filter(([i,p])=>/python|bash|json/.test((p.querySelector('code')||{}).className||'')).map(([i,p])=>'### PRE '+i+'\n'+p.textContent).join('\n\n')
+
+// --- 5) Sprint tabs of the sidebar (for the `sprint <n>` argument) ---
+// Output: "Sprint <n> | URL" – each link opens an item of that sprint (often the one in progress).
+[...new Map([...document.querySelectorAll('a[href*="/hardskills/"]')].map(a=>[a.innerText.replace(/\s+/g,' ').trim(),a.href]).filter(([t])=>/^Sprint \d+$/.test(t))).entries()].map(([t,h])=>t+' | '+h).join('\n')

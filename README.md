@@ -141,7 +141,8 @@ The answers are saved in `config.yaml` in the skill folder and used from then on
 ```yaml
 language: "English"            # language of the study guides
 output_dir: "~/turing-exports" # where the exports go ("~" = home folder)
-check_links: true              # evaluate external links (slower, but richer guides)
+check_links: true              # evaluate external links (slower, but richer guides; costs extra
+                               # tokens – roughly 100–170k per part, on the inexpensive Haiku model)
 code_variant: "Python"         # keep the Python or the TypeScript code examples
 ```
 
@@ -189,6 +190,8 @@ If Claude in Chrome is not available, the skill switches to this mode by itself 
 | `/turing-export part 3` | Only part 3 (`part 2,4` for several) |
 | `/turing-export project` | Only the sprint project |
 | `/turing-export redo part 1` | Re-creates part 1 even if its PDF exists |
+| `/turing-export rebuild` | Re-writes guides and PDFs from the saved sources – no course reading, no link checks (e.g. after `in English` or a skill update) |
+| `/turing-export sprint 1` | An earlier sprint instead of the current one; combinable, e.g. `sprint 1 part 3 redo` |
 | `/turing-export in German` | This run in German – your saved setting stays unchanged |
 | `/turing-export to ~/Desktop/notes` | This run into another folder |
 | `/turing-export no-links` | Faster: lists the external links without evaluating them |
@@ -198,7 +201,28 @@ If Claude in Chrome is not available, the skill switches to this mode by itself 
 
 Options can be combined, e.g. `/turing-export part 2 in French no-links`.
 
-**Time and usage:** a full sprint with link checks takes roughly 10–30 minutes and uses a noticeable part of your plan's usage limit. Use `part <n>` or `no-links` for smaller runs.
+#### Earlier sprints, `redo` and `rebuild`
+
+- **`sprint <n>`** – Without it the skill exports the sprint that is currently active in Chrome. With `sprint 1` it uses the sprint tabs in the sidebar to open that sprint, even if you have moved on. All other options then refer to this sprint: `sprint 1 part 3` creates only part 3 of sprint 1, `sprint 1 project` only its project. The sidebar only shows the sprints of the current module; for older modules pass the URL of a course page instead.
+- **`redo`** – Re-creates existing PDFs and does everything again: read the course page, check the links, write the guide, render. Useful when the course content has changed.
+- **`rebuild`** – Re-creates guides and PDFs but does **not** read the course or check links; it uses the original texts and link assessments saved in `_sources/`. Much faster and cheaper, and it needs no Chrome. Useful after a language change (`rebuild in German`), a skill update, or if you do not like a guide. Parts without an original file are captured normally.
+
+| Goal | Command |
+|---|---|
+| Part 3 of sprint 1 completely new, including course page and links | `/turing-export sprint 1 part 3 redo` |
+| All of sprint 1 again in German, without reading the course | `/turing-export sprint 1 rebuild in German` |
+| Only re-write the project of the current sprint | `/turing-export project rebuild` |
+
+**Time and usage:** each PDF takes roughly 3–5 minutes (reading the page, checking links, writing the guide, rendering), so a full sprint with 6–7 PDFs takes about 25–35 minutes; the first PDF takes a little longer because of the setup. A run also uses a noticeable part of your plan's usage limit. Use `part <n>` or `no-links` for smaller runs.
+
+Measured for Sprint 1 (6 parts + project, 86 links checked, December 2026, before the subagent optimisation below):
+
+| | Output tokens | Input tokens (new) | Input tokens (from cache) |
+|---|---|---|---|
+| Main session (Opus) – reading pages, writing guides | ~190k | ~0.5M | ~11M |
+| Link checks (9 `web-fetch` agents, Haiku) | ~90k | ~0.9M | ~0.3M |
+
+On a Pro plan that was a little more than one 5-hour usage window. Most of it came from the main session re-reading its ever-growing context; the skill therefore now hands each part to subagents (page capture on Sonnet, guide writing on your model with a fresh context), which should lower the usage noticeably. `no-links` saves the Haiku share; `rebuild` skips page reading and link checks entirely.
 
 **Permission prompts:** Claude Code asks before it runs commands, writes files or fetches web pages (depending on your permission mode). Approve them for this skill – it only runs its own scripts in the skill folder, writes into your output folder and fetches the linked pages.
 

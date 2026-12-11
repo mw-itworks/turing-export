@@ -141,7 +141,8 @@ Die Antworten werden in `config.yaml` im Skill-Ordner gespeichert und ab dann au
 ```yaml
 language: "German"             # Sprache der Lernübersichten
 output_dir: "~/turing-exports" # Ausgabeordner ("~" = Benutzerordner)
-check_links: true              # externe Links auswerten (langsamer, aber reichhaltigere Übersichten)
+check_links: true              # externe Links auswerten (langsamer, aber reichhaltigere Übersichten; kostet
+                               # zusätzlich Tokens – grob 100–170k pro Part, auf dem günstigen Modell Haiku)
 code_variant: "Python"         # Python- oder TypeScript-Codebeispiele behalten
 ```
 
@@ -191,6 +192,8 @@ Die Befehlswörter bleiben englisch.
 | `/turing-export part 3` | Nur Part 3 (`part 2,4` für mehrere) |
 | `/turing-export project` | Nur das Sprint-Projekt |
 | `/turing-export redo part 1` | Erzeugt Part 1 neu, auch wenn das PDF schon existiert |
+| `/turing-export rebuild` | Schreibt Übersichten und PDFs aus den gespeicherten Quellen neu – ohne Kurs neu zu lesen und ohne Link-Prüfung (z. B. nach `in English` oder einem Skill-Update) |
+| `/turing-export sprint 1` | Ein früherer Sprint statt des aktuellen; kombinierbar, z. B. `sprint 1 part 3 redo` |
 | `/turing-export in English` | Dieser Lauf auf Englisch – deine gespeicherte Einstellung bleibt |
 | `/turing-export to ~/Desktop/notizen` | Dieser Lauf in einen anderen Ordner |
 | `/turing-export no-links` | Schneller: listet die externen Links auf, ohne sie auszuwerten |
@@ -200,7 +203,28 @@ Die Befehlswörter bleiben englisch.
 
 Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-links`.
 
-**Zeit und Kontingent:** Ein kompletter Sprint mit Link-Prüfung dauert etwa 10–30 Minuten und verbraucht einen spürbaren Teil deines Nutzungskontingents. Für kleinere Läufe `part <n>` oder `no-links` verwenden.
+#### Frühere Sprints, `redo` und `rebuild`
+
+- **`sprint <n>`** – Ohne diese Angabe exportiert der Skill den Sprint, der in Chrome gerade aktiv ist. Mit `sprint 1` holt er sich über die Sprint-Reiter der Seitenleiste den genannten Sprint, auch wenn du längst weiter bist. Alle anderen Angaben beziehen sich dann auf diesen Sprint: `sprint 1 part 3` erzeugt nur Part 3 von Sprint 1, `sprint 1 project` nur dessen Projekt. Die Seitenleiste zeigt nur die Sprints des aktuellen Moduls; für ältere Module gibst du stattdessen die URL einer Kursseite mit.
+- **`redo`** – Erzeugt vorhandene PDFs neu und macht dabei alles noch einmal: Kursseite lesen, Links prüfen, Übersicht schreiben, rendern. Sinnvoll, wenn sich der Kursinhalt geändert hat.
+- **`rebuild`** – Erzeugt Übersichten und PDFs neu, liest aber **nicht** den Kurs und prüft **keine** Links, sondern nutzt die in `_sources/` gespeicherten Originaltexte und Linkbewertungen. Das ist deutlich schneller und günstiger und braucht kein Chrome. Sinnvoll nach einem Sprachwechsel (`rebuild in English`), nach einem Skill-Update oder wenn dir eine Übersicht nicht gefällt. Fehlt für einen Part die Originaldatei, wird er normal erfasst.
+
+| Ziel | Befehl |
+|---|---|
+| Part 3 von Sprint 1 komplett neu, inklusive Kursseite und Links | `/turing-export sprint 1 part 3 redo` |
+| Ganzen Sprint 1 auf Englisch neu, ohne Kurs neu zu lesen | `/turing-export sprint 1 rebuild in English` |
+| Nur das Projekt des aktuellen Sprints neu schreiben | `/turing-export project rebuild` |
+
+**Zeit und Kontingent:** Pro PDF braucht der Skill grob 3–5 Minuten (Seite lesen, Links prüfen, Übersicht schreiben, rendern), ein kompletter Sprint mit 6–7 PDFs also etwa 25–35 Minuten; das erste PDF dauert wegen der Einrichtung etwas länger. Ein Lauf verbraucht außerdem einen spürbaren Teil deines Nutzungskontingents. Für kleinere Läufe `part <n>` oder `no-links` verwenden.
+
+Gemessen für Sprint 1 (6 Parts + Projekt, 86 Links geprüft, Dezember 2026, vor der unten beschriebenen Subagenten-Optimierung):
+
+| | Ausgabe-Tokens | Eingabe-Tokens (neu) | Eingabe-Tokens (aus dem Cache) |
+|---|---|---|---|
+| Hauptsitzung (Opus) – Seiten lesen, Übersichten schreiben | ~190k | ~0,5 Mio. | ~11 Mio. |
+| Link-Prüfung (9 `web-fetch`-Agenten, Haiku) | ~90k | ~0,9 Mio. | ~0,3 Mio. |
+
+Auf einem Pro-Plan war das etwas mehr als ein 5-Stunden-Kontingent. Den Großteil verursachte die Hauptsitzung, die ihren wachsenden Kontext bei jedem Schritt neu liest; deshalb gibt der Skill jetzt jeden Part an Subagenten ab (Seite erfassen mit Sonnet, Übersicht schreiben mit deinem Modell in frischem Kontext), was den Verbrauch spürbar senken sollte. `no-links` spart den Haiku-Anteil; `rebuild` lässt Seitenlesen und Link-Prüfung ganz weg.
 
 **Freigabe-Abfragen:** Claude Code fragt (je nach Berechtigungsmodus), bevor es Befehle ausführt, Dateien schreibt oder Webseiten abruft. Erlaube das für diesen Skill – er führt nur seine eigenen Skripte im Skill-Ordner aus, schreibt in deinen Ausgabeordner und ruft die verlinkten Seiten ab.
 
