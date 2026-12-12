@@ -16,6 +16,11 @@ Commands
                --sprint 2 --part 3 --title "Integrating RAG with LangChain" \\
                --effort "5 hours" --lang en
 
+  length Print the effective length of a study-guide Markdown file (used for the length check):
+         characters outside code blocks count 1:1, every line inside a ``` code block counts as
+         55 characters, plus 150 per code block (frame and spacing) - code takes more PDF space per character.
+           render.py length guide.md
+
 Labels (subtitle, footer, ...) are built in for English (en) and German (de).
 For any other language pass --lang <code> plus the --label-* flags with translated text.
 """
@@ -74,6 +79,28 @@ def sanitize(title: str) -> str:
 def file_stem(sprint: int, part: int | None, title: str, project_word: str) -> str:
     nr = project_word if part is None else f"{part:02d}"
     return f"Sprint {sprint} - {nr} - Turing College - {sanitize(title)}"
+
+
+CODE_LINE_CHARS = 55
+CODE_BLOCK_CHARS = 150
+FENCE = re.compile(r"^[ \t]*```")
+
+
+def effective_length(text: str) -> tuple[int, int, int]:
+    """(effective characters, code blocks, code lines) - prose 1:1, code by lines."""
+    prose = blocks = code_lines = 0
+    in_code = False
+    for line in text.splitlines(keepends=True):
+        if FENCE.match(line):
+            if not in_code:
+                blocks += 1
+            in_code = not in_code
+            continue
+        if in_code:
+            code_lines += 1
+        else:
+            prose += len(line)
+    return prose + code_lines * CODE_LINE_CHARS + blocks * CODE_BLOCK_CHARS, blocks, code_lines
 
 
 def strip_front_matter(text: str) -> str:
@@ -199,6 +226,9 @@ def main() -> None:
     n = sp.add_parser("name", help="Print the file name stem")
     add_common(n)
 
+    ln = sp.add_parser("length", help="Print the effective length (prose 1:1, code by lines)")
+    ln.add_argument("input", type=Path, help="Markdown file")
+
     b = sp.add_parser("build", help="Render Markdown to PDF")
     b.add_argument("input", type=Path, help="Markdown file to render")
     add_common(b)
@@ -216,7 +246,10 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    if args.cmd == "name":
+    if args.cmd == "length":
+        eff, blocks, lines = effective_length(args.input.read_text(encoding="utf-8"))
+        print(f"{eff} effective characters ({blocks} code blocks, {lines} code lines)")
+    elif args.cmd == "name":
         word = labels_for(args)["project"]
         print(file_stem(args.sprint, None if args.project else args.part, args.title, word))
     else:

@@ -137,15 +137,18 @@ subagents, one part at a time, and keep only their short reports:
     only the original file), each once, and nothing else – no other files, no web, no browser;
   - plan the whole guide with the section budgets (3.4), then create `_markdown/<name>.md` with ONE Write call; no
     Edit calls, no re-reading;
-  - **self-check:** then count the characters once with Bash `wc -m "<file>"`. If the count is over 17,500
-    (code-heavy parts: over 21,500), write ONE shorter complete version itself right away (again one Write, no edits;
-    shorten the largest sections and the appendix first) and count again. At most one such rewrite;
-  - reply with one line only: `<path> | <number of characters>` (the final count).
-  Length target in characters, since it cannot render: one PDF page ≈ 2,400 characters of Markdown; use the budget
-  rule from 3.4 (≈ 13,000–16,000 characters, code-heavy parts up to ≈ 20,000) and state it in the prompt. Render (3.5)
-  yourself. Only as a fallback, if the PDF is still more than 2 pages over the target, send the same agent
-  (SendMessage) a request to write a shorter version, again as one complete Write (no edits), and render again.
-  Meanwhile the capture agent of the next part can run.
+  - **self-check:** then measure the effective length once:
+    `<py> <skill-dir>/scripts/render.py length "<file>"` (prose counts 1:1, every code line as 55 characters, every
+    code block +150 – code needs more PDF space). If it is over **17,500** effective characters (one limit for all
+    parts), write ONE shorter complete version itself right away (again one Write, no edits; shorten the largest
+    sections, long code blocks and the appendix first) and measure again. At most one such rewrite;
+  - reply with one line only: `<path> | <effective characters>` (the final measurement).
+  Length target in effective characters, since it cannot render: one PDF page ≈ 2,400 effective characters; use the
+  budget rule from 3.4 and state it in the prompt, together with the exact `render.py length` command. Render (3.5)
+  yourself. **Hard limit after rendering: if the PDF has more than 8 pages, send the same agent (SendMessage) a
+  request to write a shorter version (target ≤ 15,000 effective characters), again as one complete Write (no edits),
+  and render again – no exceptions (not for code-heavy or long parts).** Meanwhile the capture agent of the next part
+  can run.
 - **Keep every reply short:** all agents return only their one-line status (path, counts) – never file contents,
   summaries or link lists. Do not read their files into your own context either; render.py reports the page count.
 - Give every agent a description of the form `Capture Sprint <n> Part <m>`, `Links Sprint <n> Part <m>` or
@@ -214,8 +217,10 @@ If `check_links` is false: only list the links (no fetching) and skip the "worth
 - No front matter, no `# H1` and no own title line – render.py creates the header from its flags. Start directly with
   the introductory paragraph. No checkbox lists (`- [ ]`), use normal bullet lists.
 - Written for someone who is just learning Python and AI engineering.
-- **Budget rule (strict, so the PDF never has to be rewritten):** target about 13,000–16,000 characters of Markdown
-  (≈ 6–7 PDF pages; code-heavy parts up to ≈ 20,000; very large parts with 9+ hours of effort may need more).
+- **Budget rule (strict, so the PDF never has to be rewritten):** target about 13,000–16,000 effective characters
+  (≈ 6–7 PDF pages), at most 17,500 for every part – long or code-heavy parts are condensed harder, not made longer.
+  Effective characters: prose 1:1, every code line 55, every code block +150 (`render.py length` measures it).
+  The PDF must never exceed 8 pages.
   1. **Course content first:** the course material (`Part-<mm>_original.md`) always has priority; it is covered
      completely in terms of topics, but heavily condensed and simplified to the most important core concepts (no
      detailed retelling).
@@ -223,15 +228,19 @@ If `check_links` is false: only list the links (no fetching) and skip the "worth
      stays within the budget. For extensive parts, list the important links instead only briefly under "Worth
      reading", with a one-line reason – no extra insight text.
   3. **Budget per section:** before writing, plan a character budget for every section (e.g. as a short outline
-     "## 1. ... – 900"); the sum must stay within the target. Models misjudge the total length of a long text but
+     "## 1. ... – 900", code counted as above); the sum must stay within the target. Models misjudge the total length of a long text but
      estimate single sections well – keep to the section budgets while writing. Course content first, then only the
      remainder for link insights.
   4. **Fixed cap for the appendix:** glossary + "Worth reading" + "Optional extra resources" together at most
      ≈ 3,500 characters of visible text – the URLs in `[Title](URL)` do not count, since the PDF shows only the
-     link title (the total budget and the `wc -m` self-check still count the whole file).
+     link title (the total budget and the self-check still count the whole file).
 - Roughly follow the order of the part; number sections as `## 1. ...`.
 - Keep established English technical terms, code identifiers and commands in the original and explain them briefly on
-  first use (if `language` is not English). Code unchanged; code comments in `language`.
+  first use (if `language` is not English). Code comments in `language`.
+- **Compact code:** condense each code example to its 10–15 most important core lines – leave out boilerplate
+  (imports that are obvious, repeated setup, long prompt strings, error handling that is not the point) and mark gaps
+  with a comment such as `# ...`. Keep the remaining lines as in the course (correct and runnable in spirit); for a
+  longer full example refer to the course page instead of printing it.
 - Explain key statements, terms, relationships and practical relevance; use tables, flows and small examples where they
   help. Leave out redundancy and marketing text.
 - For exercises say clearly what to try, observe, compare or submit; mark mandatory vs. optional.
