@@ -126,7 +126,8 @@ subagents, one part at a time, and keep only their short reports:
 - **Capture agent** (`model: "sonnet"`, agent type `general-purpose`): give it the skill dir, the part URL, the Chrome
   tab ID, sprint number/name, part number (or "project"), `code_variant` and the target paths. It follows the steps
   below (load the Chrome tools itself with the ToolSearch call from 3.1), writes `_sources/Part-<mm>_original.md`
-  and returns only ONE line: `<path> | <heading> | <effort> | <deadline or –> | <number of links>` (the links
+  and returns only ONE line: `<path> | <heading> | <effort> | <deadline or –> | <number of links>`, plus
+  `| code reconstructed: <n>` if code extraction was blocked (step 3 below) (the links
   themselves are in the file, not in the reply). Tell it explicitly: the original file is the complete course text, **not condensed or
   paraphrased** – only the sidebar/navigation is left out (`rebuild` and the guide depend on it). Never more than one capture agent at a time (one shared Chrome tab).
 - Then start the link check (3.3) in the background and, once its links file exists, the **guide agent**
@@ -162,7 +163,11 @@ Steps for capturing (capture agent, or yourself as fallback):
    `rebuild`): `# <Heading>`, then `Source: <URL>` and `Sprint <n>: <sprint name> | Part <m> | Estimated time: <effort>`
    (project: `Project`, plus `Deadline: <...>` if stated). Then headings, text, tables, exercises, and code as
    fenced blocks with correct indentation – `get_page_text` loses indentation, so get the code with snippet 4
-   (in portions for big parts) or reconstruct it carefully. Code examples often exist as Python and TypeScript
+   (in portions for big parts) or reconstruct it carefully. If snippet 4 returns nothing or is blocked (the
+   extension's output filter sometimes blocks code with key placeholders such as `OPENROUTER_API_KEY`), do not try
+   to get around the filter: take the code from the page text, restore the indentation carefully and add a note
+   below each such block "(indentation reconstructed – code extraction was blocked)". Count these blocks and add
+   `| code reconstructed: <n>` to the one-line reply (only if n > 0). Code examples often exist as Python and TypeScript
    variants: keep only `code_variant`, note the other one in one line. Mark images as "[Image]". End with a
    reference to the links file. This file is the basis for everything else; do not re-read the page afterwards.
 4. Course pages are read-only: never submit anything, answer quizzes or mark items as done.
@@ -270,6 +275,10 @@ Use forward slashes in paths, also on Windows. The output reports the page count
 ### 3.6 Finish
 Close the Chrome tabs you opened (Chrome mode). Short report in the user's language: created PDFs (paths, pages), skipped parts,
 number of checked links (of which worth reading), gaps the user could fill (e.g. video transcripts).
+If code blocks had to be reconstructed in a part (capture reply `code reconstructed`), name those parts and the
+number of blocks, say that the indentation of code with nested blocks (`if`, `for`, `def`, `class`) may be wrong,
+and suggest saving that course page with Ctrl+S / Cmd+S ("Webpage, Complete") and running
+`/turing-export sprint <n> part <m> redo from <folder>` – the saved page gives the exact code (3.2b).
 Finish the statistics (3.7) and add their one-line summary (wall time, usage) to the report.
 
 ### 3.7 Statistics (time and usage per run)

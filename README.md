@@ -215,9 +215,9 @@ Options can be combined, e.g. `/turing-export part 2 in French no-links`.
 | All of sprint 1 again in German, without reading the course | `/turing-export sprint 1 rebuild in German` |
 | Only re-write the project of the current sprint | `/turing-export project rebuild` |
 
-**Time:** a full sprint with 7 PDFs takes about 20 minutes (measured: 18 minutes for Sprint 1). Reading a page, checking its links and writing its guide run partly in parallel, so a PDF is finished every 2–3 minutes.
+**Time:** a full sprint with 7 PDFs takes about 15 minutes (measured: 13 minutes for Sprint 1). Reading a page, checking its links and writing its guide run partly in parallel, so a PDF is finished about every 2 minutes.
 
-**Usage limit:** an export counts against your Claude plan like any other work. Measured for Sprint 1 (6 parts + project, link checks on): about **half of a Pro plan's 5-hour window**. Max plans have correspondingly more room. If your window is already well used, export only some parts now and the rest later.
+**Usage limit:** an export counts against your Claude plan like any other work. Measured for Sprint 1 (6 parts + project, link checks on): just under **a third of a Pro plan's 5-hour window** (29 %). Max plans have correspondingly more room. If your window is already well used, export only some parts now and the rest later.
 
 **Not sure? Start small:** run `/turing-export part 1` first and watch your plan's usage display.
 
@@ -246,6 +246,7 @@ The renderer prints the study guide to PDF with a browser running invisibly in t
 | `uv: command not found` | Open a new terminal window after installing uv, or restart your computer. |
 | "Missing Python packages" | Install uv (step 2) or run the pip command from the alternatives. |
 | "No Chrome, Edge or Chromium found" | Install Google Chrome (macOS/Linux) – Windows always has Edge. If the browser is installed in an unusual place, set the environment variable `TURING_EXPORT_BROWSER` to its path. |
+| Report says "code reconstructed" for a part | The extension's filter blocked reading some code blocks (it reacts to things like API key placeholders). Claude restored the indentation from the page text, which can be wrong for nested code. For exact code, save that course page with Ctrl+S / Cmd+S ("Webpage, Complete") and run `/turing-export sprint <n> part <m> redo from <folder>`. |
 | "Browser extension is not connected" | Type `/chrome` → reconnect. Check that the extension is signed in to the same Claude account as Claude Code (`/status` shows the organization). Or use Option B. |
 | A saved page is "not recognised" | Save it again as "Webpage, Complete" from Chrome, Edge or Firefox while logged in, with the sidebar visible. |
 | Wrong language or folder | Edit `config.yaml` in the skill folder, or delete it to get the setup questions again. |

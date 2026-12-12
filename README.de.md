@@ -217,9 +217,9 @@ Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-link
 | Ganzen Sprint 1 auf Englisch neu, ohne Kurs neu zu lesen | `/turing-export sprint 1 rebuild in English` |
 | Nur das Projekt des aktuellen Sprints neu schreiben | `/turing-export project rebuild` |
 
-**Zeit:** Ein kompletter Sprint mit 7 PDFs dauert etwa 20 Minuten (gemessen: 18 Minuten für Sprint 1). Seite lesen, Links prüfen und Übersicht schreiben laufen teilweise parallel, sodass alle 2–3 Minuten ein PDF fertig wird.
+**Zeit:** Ein kompletter Sprint mit 7 PDFs dauert etwa 15 Minuten (gemessen: 13 Minuten für Sprint 1). Seite lesen, Links prüfen und Übersicht schreiben laufen teilweise parallel, sodass etwa alle 2 Minuten ein PDF fertig wird.
 
-**Nutzungskontingent:** Ein Export zählt wie jede andere Arbeit gegen das Kontingent deines Claude-Plans. Gemessen für Sprint 1 (6 Parts + Projekt, mit Link-Prüfung): etwa **die Hälfte eines 5-Stunden-Kontingents im Pro-Plan**. Max-Pläne haben entsprechend mehr Luft. Ist dein Kontingent schon gut ausgeschöpft, exportiere jetzt nur einzelne Parts und den Rest später.
+**Nutzungskontingent:** Ein Export zählt wie jede andere Arbeit gegen das Kontingent deines Claude-Plans. Gemessen für Sprint 1 (6 Parts + Projekt, mit Link-Prüfung): knapp **ein Drittel eines 5-Stunden-Kontingents im Pro-Plan** (29 %). Max-Pläne haben entsprechend mehr Luft. Ist dein Kontingent schon gut ausgeschöpft, exportiere jetzt nur einzelne Parts und den Rest später.
 
 **Unsicher? Klein anfangen:** Starte zuerst `/turing-export part 1` und beobachte die Nutzungsanzeige deines Plans.
 
@@ -248,6 +248,7 @@ Der Renderer druckt die Lernübersicht mit einem unsichtbar im Hintergrund laufe
 | `uv: command not found` | Nach der uv-Installation ein neues Terminalfenster öffnen oder den Rechner neu starten. |
 | „Missing Python packages“ | uv installieren (Schritt 2) oder den pip-Befehl aus den Alternativen ausführen. |
 | „No Chrome, Edge or Chromium found“ | Google Chrome installieren (macOS/Linux) – Windows hat immer Edge. Liegt der Browser an einem ungewöhnlichen Ort, die Umgebungsvariable `TURING_EXPORT_BROWSER` auf seinen Pfad setzen. |
+| Bericht meldet „code reconstructed“ für einen Part | Der Filter der Extension hat das Auslesen einiger Code-Blöcke blockiert (er reagiert z. B. auf API-Key-Platzhalter). Claude hat die Einrückung aus dem Seitentext wiederhergestellt; bei verschachteltem Code kann sie falsch sein. Für exakten Code die Kursseite mit Strg+S / Cmd+S („Webseite, vollständig“) speichern und `/turing-export sprint <n> part <m> redo from <Ordner>` ausführen. |
 | „Browser extension is not connected“ | `/chrome` eingeben → neu verbinden. Prüfen, ob die Extension mit demselben Claude-Account angemeldet ist wie Claude Code (`/status` zeigt die Organisation). Oder Option B nutzen. |
 | Eine gespeicherte Seite wird „nicht erkannt“ | Erneut als „Webseite, vollständig“ aus Chrome, Edge oder Firefox speichern – eingeloggt und mit sichtbarer Seitenleiste. |
 | Falsche Sprache oder falscher Ordner | `config.yaml` im Skill-Ordner bearbeiten oder löschen, um die Einrichtungsfragen erneut zu bekommen. |
