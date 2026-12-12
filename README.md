@@ -221,7 +221,7 @@ Options can be combined, e.g. `/turing-export part 2 in French no-links`.
 
 **Not sure? Start small:** run `/turing-export part 1` first and watch your plan's usage display.
 
-**Lowering usage:** `part <n>` (only some parts), `no-links` (no link checks), `rebuild` (no course reading and no link checks – the cheapest way to re-create guides).
+**Lowering usage:** `part <n>` (only some parts), `no-links` (no link checks), `rebuild` (no course reading and no link checks – the cheapest way to re-create guides; measured for Sprint 1: about 5 minutes and under a fifth of a Pro plan's 5-hour window).
 
 **Permission prompts:** Claude Code asks before it runs commands, writes files or fetches web pages (depending on your permission mode). Approve them for this skill – it only runs its own scripts in the skill folder, writes into your output folder and fetches the linked pages.
 

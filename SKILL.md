@@ -149,6 +149,9 @@ subagents, one part at a time, and keep only their short reports:
   request to write a shorter version (target ≤ 15,000 effective characters), again as one complete Write (no edits),
   and render again – no exceptions (not for code-heavy or long parts).** Meanwhile the capture agent of the next part
   can run.
+- **Existing guide file (redo/rebuild):** before you start the guide agent, delete an existing target
+  `_markdown/<name>.md` yourself (one Bash `rm`) – it is regenerated anyway, and the Write tool refuses to overwrite
+  a file the agent has not read. Tell the agent the target does not exist, so it never needs to read or delete it.
 - **Keep every reply short:** all agents return only their one-line status (path, counts) – never file contents,
   summaries or link lists. Do not read their files into your own context either; render.py reports the page count.
 - Give every agent a description of the form `Capture Sprint <n> Part <m>`, `Links Sprint <n> Part <m>` or

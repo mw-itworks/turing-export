@@ -223,7 +223,7 @@ Optionen lassen sich kombinieren, z. B. `/turing-export part 2 in French no-link
 
 **Unsicher? Klein anfangen:** Starte zuerst `/turing-export part 1` und beobachte die Nutzungsanzeige deines Plans.
 
-**Verbrauch senken:** `part <n>` (nur einzelne Parts), `no-links` (keine Link-Prüfung), `rebuild` (kein Kurslesen und keine Link-Prüfung – der günstigste Weg, Übersichten neu zu erzeugen).
+**Verbrauch senken:** `part <n>` (nur einzelne Parts), `no-links` (keine Link-Prüfung), `rebuild` (kein Kurslesen und keine Link-Prüfung – der günstigste Weg, Übersichten neu zu erzeugen; gemessen für Sprint 1: etwa 5 Minuten und unter einem Fünftel eines 5-Stunden-Kontingents im Pro-Plan).
 
 **Freigabe-Abfragen:** Claude Code fragt (je nach Berechtigungsmodus), bevor es Befehle ausführt, Dateien schreibt oder Webseiten abruft. Erlaube das für diesen Skill – er führt nur seine eigenen Skripte im Skill-Ordner aus, schreibt in deinen Ausgabeordner und ruft die verlinkten Seiten ab.
 
